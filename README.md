@@ -4,7 +4,7 @@ By Chong Zi Hin, Mechanical Engineering, Nanyang Technological University
 
 This tool finds defects on printed circuit board (PCB) images by comparing each board against a defect-free reference board. It processes a whole dataset in one batch and writes a defect log, annotated images and accuracy metrics.
 
-**Result:** found 99.8% of 2,953 labelled defects across 693 images, at under 0.5 s per image.
+**Result:** found 99.8% of 2,953 labelled defects across 693 images, at under 0.5 s per image. This uses generous overlap-based scoring; see the caveat below.
 
 ![Example detection](example_detection.png)
 
@@ -56,11 +56,21 @@ Colour differencing misses 48 fewer defects and draws fewer false boxes. The cos
 
 Checking a sample against a known-good reference is the same idea as comparing failed units with good ones in FA imaging (for example CSAM or infrared). Automating that comparison cuts the time spent inspecting by eye.
 
-## Limitations and next steps
+## How the results were scored (caveat)
 
-- It needs an aligned reference image, so rotated boards fail. Next step: image registration.
-- It finds defects but does not say what type they are. Next step: a CNN classifier on the detected regions.
-- At 70.7% precision, some false alarms remain. Next step: adaptive thresholding.
+The 99.8% figure uses generous scoring, so the true accuracy is likely lower:
+
+- **Overlap-based matching:** a labelled defect counts as found if any detected box touches it (with 10 px tolerance). One large box covering several defects gets credit for all of them, and two boxes on the same defect both count as correct.
+- **Tuned and tested on the same images:** settings were chosen by checking results on all 693 images, and the same images were used to report the result. There was no separate set of unseen boards.
+- **Timing:** the same final settings measured 0.45 s and 0.32 s per image in two runs, as Colab speed varies.
+
+## Improvements and next steps
+
+1. **Fair scoring:** count each defect only once, and only when a box sits mostly on it (one-to-one matching at a stated IoU threshold).
+2. **Testing on unseen boards:** choose settings using 7 board designs, then test once on the other 3.
+3. **Fewer false alarms:** about 3 in 10 boxes are false alarms; adaptive thresholding could reduce these.
+4. **Misaligned boards:** the method fails on rotated or shifted photos; image registration would align each photo first.
+5. **Defect type classification:** a CNN classifier on the detected regions. This comes last, since a better model only helps once the scoring is reliable.
 
 ## How to run
 
