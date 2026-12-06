@@ -6,7 +6,7 @@ This tool finds defects on printed circuit board (PCB) images by comparing each 
 
 **Result:** found 99.8% of 2,953 labelled defects across 693 images, at under 0.5 s per image.
 
-![Example detection](results/example_detection.png)
+![Example detection](example_detection.png)
 
 ## Method
 
@@ -27,7 +27,7 @@ This tool finds defects on printed circuit board (PCB) images by comparing each 
 
 I started with grayscale differencing, the standard first approach. It assumes a defect shows up as a change in brightness. Missing holes (bright silver on dark green) were all detected. Copper defects under the green solder mask were mostly missed, because their brightness change fell below the threshold.
 
-![Baseline](results/run1_baseline.png)
+![Baseline](run1_baseline.png)
 
 ### Tuning (one change per run, full dataset each time)
 
@@ -38,7 +38,7 @@ I started with grayscale differencing, the standard first approach. It assumes a
 | 3 | Min area 40 → 100 | Many false boxes were tiny noise blobs | 98.2% | 66.0% | 0.21 s |
 | 4 | Grayscale → colour | Defects under green solder mask change colour more than brightness | **99.8%** | **70.7%** | 0.45 s |
 
-![Tuning runs](results/tuning_runs.png)
+![Tuning runs](tuning_runs.png)
 
 ### Trade-off: grayscale (Run 3) vs colour (Run 4)
 
@@ -50,7 +50,7 @@ I started with grayscale differencing, the standard first approach. It assumes a
 
 Colour differencing misses 48 fewer defects and draws fewer false boxes. The cost is roughly double the processing time. I chose colour because in failure analysis a missed defect costs far more than the extra compute time. For high-speed inline inspection, grayscale would also be a reasonable choice.
 
-![Final results by defect type](results/final_by_type.png)
+![Final results by defect type](final_by_type.png)
 
 ## Relevance to failure analysis
 
@@ -65,7 +65,7 @@ Checking a sample against a known-good reference is the same idea as comparing f
 ## How to run
 
 1. Open `PCB_Defect_Detection.ipynb` in Google Colab.
-2. Run all cells. The first cell downloads the dataset from Kaggle (about 1 min); a full run takes about 5 min.
-3. To compare methods, change the settings cell (`USE_COLOUR`, `THRESHOLD`, `MIN_AREA`).
+2. Run cell 1 to download the dataset from Kaggle (about 2 min), then cell 2 to run detection on all 693 images (about 4 min).
+3. To try other settings, change `THRESHOLD` and `MIN_AREA` at the top of cell 2.
 
 **Tools:** Python, OpenCV, NumPy, pandas, Matplotlib, Google Colab
